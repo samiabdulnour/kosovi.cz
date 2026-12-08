@@ -1,0 +1,1 @@
+import{t as e}from"./carousel.BK_wkUkg.js";document.querySelectorAll(`[data-photo-carousel]`).forEach(e);
