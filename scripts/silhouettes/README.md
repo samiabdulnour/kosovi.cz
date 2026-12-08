@@ -34,7 +34,9 @@ Misky a mísy jsou z `docs/design/kosovi_misy.pdf` (Sami, prosinec 2026):
 mísa na ovoce první, pak mísa salátová, miska polévková a malá, rozestavené
 jako v PDF. To PDF nemá pravítko, měřítko proto `misy.py` bere ze tří misek,
 které má společné s `kosovi_eshop_vektory.pdf`; `pdf_vectors.py` misky
-přeskakuje.
+přeskakuje. Kresby misek jsou pak zmenšené na 78 % (`SCALE`) kolem své osy,
+která zůstává, kde ji má PDF: v plné velikosti byly o 19–40 % vyšší než
+výška v datech, hrnky a konve stojí zhruba ve své (Sami, prosinec 2026).
 
 ```
 .venv/bin/python misy.py ../../docs/design/kosovi_eshop_vektory.pdf ../../docs/design/kosovi_misy.pdf ../../src/assets/silhouettes
