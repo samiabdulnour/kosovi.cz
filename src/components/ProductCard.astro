@@ -3,6 +3,7 @@
 // in capitals (Moment, --weight-medium) with the price beside it and the decor
 // in small letters (Claristik), in grey.
 import { Image } from 'astro:assets';
+import { getLine, placeOf } from '../config/lines';
 import { productPath } from '../i18n/routes';
 import type { Lang } from '../i18n/ui';
 import { useTranslations, withBase } from '../i18n/utils';
@@ -21,9 +22,12 @@ const cover = product.images[0];
 const { type, decor } = productName(product.title);
 // The edited photos are portraits and fill the tile; older ones keep their whole frame.
 const fit = cover && cover.src.height > cover.src.width ? 'cover' : 'contain';
+// A blue-and-white piece names its tab and kind, so pointing at it shows its
+// drawings in the ochre band above the listing (ShopMenu, Sami, December 2026).
+const place = product.line === 'spolecna' ? placeOf(getLine('spolecna'), product) : undefined;
 ---
 
-<article class="card">
+<article class="card" data-card-tab={place?.group?.slug} data-card-kind={place?.item?.slug}>
   <a href={withBase(productPath(product.slug))}>
     <span class="tile" data-fit={fit}>
       {cover && <Image src={cover.src} alt={cover.alt} widths={[280, 420, 560, 840]} sizes="(min-width: 48rem) 19vw, 50vw" />}

@@ -205,6 +205,7 @@ const tabLines = (name: string) => {
                     {drawn.map(({ item, shape, size }) => (
                       <li
                         class:list={{ 'in-set': inSet.has(item.slug) }}
+                        data-kind={item.slug}
                         style={`--x: ${shape.x}; --dx: ${deskX(shape.x, minX)}; --w: ${shape.w}; --h: ${shape.h}; --floor: ${shape.floor}; --axis: ${shape.axis}`}
                       >
                         <a href={href(item)} aria-current={item.slug === entry?.slug ? 'page' : undefined}>
@@ -225,7 +226,7 @@ const tabLines = (name: string) => {
             g.items.length > 0 && (
               <ul class="list" role="list" data-tab-panel={g.slug} hidden={g !== group}>
                 {g.items.map((item) => (
-                  <li>
+                  <li data-kind={item.slug}>
                     <a href={href(item)} aria-current={item.slug === entry?.slug ? 'page' : undefined}>
                       {item.name}
                     </a>
@@ -251,9 +252,41 @@ const tabLines = (name: string) => {
       tab.addEventListener('mouseenter', () => show(tab.dataset.tab!));
       tab.addEventListener('focus', () => show(tab.dataset.tab!));
     }
-    band.addEventListener('mouseleave', () => show(current));
+    band.addEventListener('pointerleave', () => show(current));
     band.addEventListener('focusout', (event) => {
       if (!band.contains(event.relatedTarget as Node | null)) show(current);
+    });
+
+    // Pointing at a piece in the listing shows its tab's drawings, its own
+    // kind filled; leaving the pieces brings the open tab's back (Sami,
+    // December 2026). Not on touch, where a tap opens the piece.
+    let lit: Element[] = [];
+    let leaving = 0;
+    const light = (tab: string, kind?: string) => {
+      lit.forEach((el) => el.classList.remove('lit'));
+      lit = kind ? [...band.querySelectorAll(`[data-tab-panel="${CSS.escape(tab)}"] [data-kind="${CSS.escape(kind)}"]`)] : [];
+      lit.forEach((el) => el.classList.add('lit'));
+    };
+    const cardOf = (node: EventTarget | null) =>
+      node instanceof Element ? node.closest<HTMLElement>('[data-card-tab]') : null;
+    document.addEventListener('pointerover', (event) => {
+      if (event.pointerType === 'touch') return;
+      const card = cardOf(event.target);
+      if (!card) return;
+      clearTimeout(leaving);
+      show(card.dataset.cardTab!);
+      light(card.dataset.cardTab!, card.dataset.cardKind);
+    });
+    document.addEventListener('pointerout', (event) => {
+      if (event.pointerType === 'touch') return;
+      const card = cardOf(event.target);
+      if (!card || card === cardOf(event.relatedTarget)) return;
+      // a short wait, so crossing the gap to the next piece keeps the drawings
+      clearTimeout(leaving);
+      leaving = window.setTimeout(() => {
+        show(current);
+        light('');
+      }, 150);
     });
 
     // On computers the first tab starts where the header's first item does
@@ -299,6 +332,7 @@ const tabLines = (name: string) => {
   }
 
   .shop-band a:hover,
+  .list .lit a,
   .tabs [aria-current],
   .list [aria-current='page'],
   .kinds [aria-current='page'] {
@@ -701,7 +735,8 @@ const tabLines = (name: string) => {
      Its inside (the opening of a cup, the well of a plate, the espresso
      saucer) keeps the band's colour (Sami, November 2026). */
   .items a[aria-current='page'] .drawing :global(.f),
-  .items a:hover .drawing :global(.f) {
+  .items a:hover .drawing :global(.f),
+  .items .lit .drawing :global(.f) {
     fill: var(--color-select);
   }
 

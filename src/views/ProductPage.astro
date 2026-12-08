@@ -254,15 +254,19 @@ const metaDescription = kindText
                       ))}
                     </select>
                   </label>
-                  <button class="box add" type="submit">
+                  {/* after adding, the button gives way to a link to the cart
+                      (Sami, December 2026); changing the quantity or an option
+                      brings the button back */}
+                  <button class="box add" type="submit" data-add>
                     Vložit do košíku
                   </button>
+                  <a class="box add" href={withBase('/kosik/')} data-open hidden>
+                    Otevřít košík
+                  </a>
                 </>
               )
             }
-            <p class="added" role="status" aria-live="polite" data-added hidden>
-              {cz('Přidáno do košíku.')} <a href={withBase('/kosik/')}>Otevřít košík</a>
-            </p>
+            <p class="visually-hidden" role="status" aria-live="polite" data-added></p>
           </form>
         </div>
 
@@ -365,9 +369,22 @@ const metaDescription = kindText
         localStorage.setItem('kosovi-cart', JSON.stringify(cart));
       } catch {}
       document.dispatchEvent(new CustomEvent('kosovi-cart'));
-      const added = form.querySelector<HTMLElement>('[data-added]');
-      if (added) added.hidden = false;
+      toggle(form, true);
     });
+    form.addEventListener('change', () => toggle(form, false));
+  }
+
+  // The added piece turns "Vložit do košíku" into "Otevřít košík".
+  function toggle(form: HTMLFormElement, added: boolean) {
+    const add = form.querySelector<HTMLElement>('[data-add]');
+    const open = form.querySelector<HTMLElement>('[data-open]');
+    const status = form.querySelector<HTMLElement>('[data-added]');
+    if (!add || !open || add.hidden === added) return;
+    const focused = document.activeElement === (added ? add : open);
+    add.hidden = added;
+    open.hidden = !added;
+    if (focused) (added ? open : add).focus();
+    if (status) status.textContent = added ? 'Přidáno do košíku.' : '';
   }
 </script>
 
@@ -575,8 +592,7 @@ const metaDescription = kindText
 
   /* Text in small letters: Claristik clarendon, 14 px at 1512 as in the PDF. */
   .text,
-  .note,
-  .added {
+  .note {
     font-family: var(--font-serif);
     font-size: clamp(0.8125rem, 0.6rem + 0.29vw, 0.875rem);
     font-weight: 400;
@@ -625,9 +641,12 @@ const metaDescription = kindText
   }
 
   .option,
-  .wide,
-  .added {
+  .wide {
     grid-column: 1 / -1;
+  }
+
+  .box[hidden] {
+    display: none;
   }
 
   .add:hover,

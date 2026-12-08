@@ -8,6 +8,10 @@ import { withBase } from '../i18n/utils';
 import { cz, formatCzk } from '../lib/typography';
 
 // Czech consumer law: a binding order button must state the obligation to pay.
+// The studio's Packeta widget key (not a secret, the widget runs in the
+// browser). The widget works without it on previews.
+const packetaKey = import.meta.env.PUBLIC_PACKETA_API_KEY ?? '';
+
 const submitLabel = ORDER_MODE === 'request' ? 'Odeslat nezávaznou objednávku' : 'Odeslat objednávku zavazující k platbě';
 ---
 
@@ -37,17 +41,31 @@ const submitLabel = ORDER_MODE === 'request' ? 'Odeslat nezávaznou objednávku'
         <label>Adresa <textarea name="address" rows="3" autocomplete="street-address" disabled></textarea></label>
       </fieldset>
 
+      {/* The shipping choice works already, the rest of the form waits for
+          phase 5. Zásilkovna goes to a pickup point picked in its own widget,
+          loaded only when the button is pressed (Sami, December 2026). */}
       <fieldset class="stack">
         <legend>Doprava</legend>
         {
           shippingMethods.map((m) => (
-            <label class="inline">
-              <input type="radio" name="shipping" value={m.id} disabled />
-              <span>
+            <div class="choice" data-pickup={m.pickupPoint}>
+              <input type="radio" id={`shipping-${m.id}`} name="shipping" value={m.id} />
+              <label for={`shipping-${m.id}`}>
                 {m.name}, {formatCzk(m.price)}
-                {m.note && <span class="condition">, {cz(m.note)}</span>}
-              </span>
-            </label>
+              </label>
+              {m.note && <span class="hint">{cz(m.note)}</span>}
+              {m.pickupPoint === 'packeta' && (
+                <span class="hint">
+                  <span data-point-label />
+                  <button class="pick" type="button" data-pick data-key={packetaKey}>
+                    Vybrat výdejní místo
+                  </button>
+                  <span class="visually-hidden" role="status" aria-live="polite" data-point-status />
+                  <input type="hidden" name="pickupPointId" data-point-id />
+                  <input type="hidden" name="pickupPointName" data-point-name />
+                </span>
+              )}
+            </div>
           ))
         }
       </fieldset>
@@ -87,7 +105,7 @@ const submitLabel = ORDER_MODE === 'request' ? 'Odeslat nezávaznou objednávku'
       <ul id="order-note">
         <li>Žádná online platba. Zákazník pošle objednávku, ateliér ji potvrdí, platí se převodem.</li>
         <li>Režim objednávky: {ORDER_MODE === 'request' ? 'nezávazná (zástupná volba)' : 'závazná'}. TODO(rozhodnutí): Sami ještě nerozhodl.</li>
-        <li>Doprava: Zásilkovna za 200 Kč, nebo osobní odběr zdarma v dílně v Dejvicích po předchozí domluvě (Sami, listopad 2026). Zásilkovna by měla vlastní widget pro výběr výdejního místa.</li>
+        <li>Doprava: Zásilkovna za 200 Kč s výběrem výdejního místa ve widgetu Zásilkovny, PPL za 200 Kč, nebo osobní odběr zdarma v dílně v Dejvicích po předchozí domluvě (Sami, listopad a prosinec 2026). Widget potřebuje API klíč účtu ateliéru u Zásilkovny (PUBLIC_PACKETA_API_KEY), na náhledu běží bez něj. TODO(rozhodnutí): PPL na adresu, nebo do výdejního místa (ParcelShop)?</li>
         <li>Ochrana proti spamu: skryté pole (honeypot) a Cloudflare Turnstile.</li>
       </ul>
     </Note>
@@ -116,6 +134,73 @@ const submitLabel = ORDER_MODE === 'request' ? 'Odeslat nezávaznou objednávku'
     } catch {}
     document.dispatchEvent(new Event('kosovi-cart'));
   });
+</script>
+
+<script>
+  // Zásilkovna's widget for picking a pickup point, loaded on the first press.
+  type Point = { id: number | string; name?: string; formatedValue?: string };
+  type Packeta = { Widget: { pick: (key: string, done: (point: Point | null) => void, options: object) => void } };
+  const LIBRARY = 'https://widget.packeta.com/v6/www/js/library.js';
+  let loading: Promise<Packeta> | null = null;
+
+  function load(): Promise<Packeta> {
+    loading ??= new Promise<Packeta>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = LIBRARY;
+      script.onload = () => {
+        const packeta = (window as unknown as { Packeta?: Packeta }).Packeta;
+        if (packeta?.Widget) resolve(packeta);
+        else reject(new Error('Packeta'));
+      };
+      script.onerror = () => reject(new Error('Packeta'));
+      document.head.append(script);
+    }).catch((error: unknown) => {
+      loading = null;
+      throw error;
+    });
+    return loading;
+  }
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-pickup="packeta"]')) {
+    const radio = box.querySelector<HTMLInputElement>('input[type="radio"]');
+    const button = box.querySelector<HTMLButtonElement>('[data-pick]');
+    const label = box.querySelector<HTMLElement>('[data-point-label]');
+    const status = box.querySelector<HTMLElement>('[data-point-status]');
+    const id = box.querySelector<HTMLInputElement>('[data-point-id]');
+    const name = box.querySelector<HTMLInputElement>('[data-point-name]');
+    if (!button) continue;
+    button.addEventListener('click', async () => {
+      if (radio) radio.checked = true;
+      // the status is read out; only a failure is shown too
+      const say = (text: string, shown = false) => {
+        if (!status) return;
+        status.textContent = text;
+        status.classList.toggle('visually-hidden', !shown);
+      };
+      say('');
+      let packeta: Packeta;
+      try {
+        packeta = await load();
+      } catch {
+        say('Výdejní místa se nepodařilo načíst. Zkuste to prosím znovu.', true);
+        return;
+      }
+      packeta.Widget.pick(
+        button.dataset.key ?? '',
+        (point) => {
+          button.focus();
+          if (!point) return;
+          const text = point.formatedValue || point.name || String(point.id);
+          if (id) id.value = String(point.id);
+          if (name) name.value = text;
+          if (label) label.textContent = text;
+          button.textContent = 'Změnit výdejní místo';
+          say(`Vybráno výdejní místo ${text}.`);
+        },
+        { country: 'cz', language: 'cs' },
+      );
+    });
+  }
 </script>
 
 <style>
@@ -155,6 +240,41 @@ const submitLabel = ORDER_MODE === 'request' ? 'Odeslat nezávaznou objednávku'
   label {
     display: grid;
     gap: var(--space-1);
+  }
+
+  /* A shipping method: the radio, its name and price, and a second line in
+     Claristik under the name. */
+  .choice {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  .choice .hint {
+    grid-column: 2;
+  }
+
+  [data-point-label]:not(:empty) {
+    display: block;
+    margin-block-end: var(--space-1);
+  }
+
+  .pick {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  [data-point-status]:not(.visually-hidden) {
+    display: block;
   }
 
   label.inline {

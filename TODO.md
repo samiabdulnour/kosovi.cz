@@ -36,7 +36,9 @@ Otevřené otázky a chybějící fakta. Rozhoduje Sami. V kódu jsou místa ozn
 - [ ] Daniela, kategorie Design (věšáčky, úchytky): platí u nich „Malovala Daniela“? Výchozí autoři řady jsou v `src/config/lines.ts`, u jednotlivého produktu se dají přepsat polem `makers`.
 - [ ] Výpal: 309 popisů produktů uvádí „2x při 1400°C“ (některé „minimálně 2x v peci při 1000°C a 2x při 1400°C“), stránka O nás dva výpaly, druhý na 1 380 °C. Které číslo platí?
 - [ ] Režim objednávky: nezávazná (`request`), nebo závazná (`binding`)? `src/config/order.ts`, zatím zástupně `request`.
-- [x] Doprava (Sami, listopad 2026): Zásilkovna 200 Kč, osobní odběr 0 Kč pouze po předchozí domluvě; Česká pošta ne. Platba převodem přes QR kód. `src/config/shipping.ts`, `src/config/order.ts`.
+- [x] Doprava (Sami, listopad a prosinec 2026): Zásilkovna 200 Kč s výběrem výdejního místa (widget Zásilkovny), PPL 200 Kč, osobní odběr 0 Kč pouze po předchozí domluvě (na druhém řádku s telefony); Česká pošta ne. Platba převodem přes QR kód. `src/config/shipping.ts`, `src/config/order.ts`.
+- [ ] PPL: doručení na adresu, nebo do výdejního místa (PPL Parcelshop, s vlastním widgetem)? Zatím jen „PPL, 200 Kč“ bez výběru místa.
+- [ ] API klíč Zásilkovny (účet ateliéru v klientské sekci Zásilkovny) do proměnné `PUBLIC_PACKETA_API_KEY`. Widget běží i bez něj, ale pro ostrý provoz ho Zásilkovna vyžaduje. Widget se načte až po stisknutí „Vybrat výdejní místo“ a uvnitř ukazuje vlastní lištu cookies Zásilkovny; web sám cookies nepoužívá.
 - [x] Osobní odběr je v dílně v Dejvicích (Sami, listopad 2026).
 - [ ] Kterých 12–20 kusů jsou vybrané kusy (`featured: true`)?
 - [ ] Budou Daniela a Martin přidávat produkty sami? Pokud ano, po spuštění git CMS (Decap nebo Pages CMS).
