@@ -36,7 +36,10 @@ const fit = cover && cover.src.height > cover.src.width ? 'cover' : 'contain';
       {showsPrice(product) && (
         <span class="price">{product.price === null ? t('product.priceOnRequest') : formatCzk(product.price)}</span>
       )}
-      {product.stock === 0 && <span class="note">{lang === 'cs' ? 'vyprodáno' : 'sold out'}</span>}
+      {
+        /* not on Daniela's and Martin's pieces (Sami, December 2026) */
+        product.stock === 0 && product.line === 'spolecna' && <span class="note">{lang === 'cs' ? 'vyprodáno' : 'sold out'}</span>
+      }
     </span>
   </a>
 </article>
@@ -86,7 +89,10 @@ const fit = cover && cover.src.height > cover.src.width ? 'cover' : 'contain';
     font-weight: var(--weight-medium);
   }
 
+  /* the caption's size, not a heading's: on tablets the name is as large as
+     the price (Sami, December 2026) */
   h3 {
+    font-size: inherit;
     font-weight: inherit;
   }
 

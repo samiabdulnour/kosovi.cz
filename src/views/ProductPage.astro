@@ -10,6 +10,7 @@
 // and in Ostatní the tab's other pieces. No maker credit on this page.
 import { getImage, Image } from 'astro:assets';
 import RelatedBand from '../components/RelatedBand.astro';
+import ShopMenu from '../components/ShopMenu.astro';
 import ShopTabs from '../components/ShopTabs.astro';
 import { kindTexts } from '../config/descriptions';
 import { getLine, listEntries, placeOf } from '../config/lines';
@@ -163,6 +164,16 @@ const metaDescription = kindText
   alternates={{ cs: productPath(product.slug) }}
   section={product.line === 'spolecna' ? 'blueWhite' : product.line}
 >
+  {
+    /* On tablets the blue-and-white pieces get the listing's ochre band, the
+       tabs in a row and the ruler with the drawings, the piece's kind filled
+       (Sami, December 2026). */
+    blueWhite && (
+      <div class="menu-tablet">
+        <ShopMenu line={line} lang="cs" entry={item ?? group} heading={false} />
+      </div>
+    )
+  }
   <div class="wrap">
     <div class:list={['tabs-row', blueWhite ? 'band-narrow' : 'band-phone']}>
       <ShopTabs line={line} lang="cs" group={group} name={bandName} kinds={bandKinds} bandBelow={blueWhite ? 'narrow' : 'phone'} />
@@ -298,12 +309,20 @@ const metaDescription = kindText
 
       {
         morePhotos.length > 0 && (
-          <div class="photos">
-            {morePhotos.map(({ img, i }) => (
-              <a class="photo" href={zoomed[i]?.src} data-sides={fits[i]?.sides} style={fits[i]?.style || undefined}>
-                <Image src={img.src} alt={img.alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 60rem) 45vw, 100vw" />
-              </a>
-            ))}
+          <div class="more" data-photo-carousel>
+            <div class="photos" data-track>
+              {morePhotos.map(({ img, i }) => (
+                <a class="photo" href={zoomed[i]?.src} data-sides={fits[i]?.sides} style={fits[i]?.style || undefined}>
+                  <Image src={img.src} alt={img.alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 60rem) 45vw, 100vw" />
+                </a>
+              ))}
+            </div>
+            <button class="arrow prev" type="button" aria-label="Předchozí fotka" data-prev>
+              <span aria-hidden="true">←</span>
+            </button>
+            <button class="arrow next" type="button" aria-label="Další fotka" data-next>
+              <span aria-hidden="true">→</span>
+            </button>
           </div>
         )
       }
@@ -312,6 +331,14 @@ const metaDescription = kindText
 
   <RelatedBand groups={groups} label="Další kusy" lang="cs" />
 </Base>
+
+<script>
+  import { carousel } from '../lib/carousel';
+  // Below 60rem the further photos run in one row, one at a time, swiped or
+  // paged with the arrows (Sami, December 2026); on wider screens they stand
+  // under the first and the arrows stay hidden.
+  document.querySelectorAll<HTMLElement>('[data-photo-carousel]').forEach(carousel);
+</script>
 
 <script>
   // The cart lives in localStorage until the order flow (phase 5):
@@ -398,6 +425,92 @@ const metaDescription = kindText
 
     .band-narrow {
       padding-block: 0 2rem;
+    }
+
+    /* the further photos in one row, one at a time, swiped or paged with
+       the arrows in the margins, level with the middle of the photos */
+    .more {
+      position: relative;
+    }
+
+    .more .photos {
+      grid-auto-flow: column;
+      grid-auto-columns: 100%;
+      gap: var(--space-3);
+      /* room for the keyboard focus ring inside the scrolling row */
+      margin: -4px;
+      padding: 4px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 4px;
+      scrollbar-width: none;
+    }
+
+    .more .photos::-webkit-scrollbar {
+      display: none;
+    }
+
+    .more .photo {
+      scroll-snap-align: start;
+    }
+
+    .arrow {
+      position: absolute;
+      top: 50%;
+      display: none;
+      place-items: center;
+      width: var(--gutter);
+      height: 3rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--color-ink);
+      font: inherit;
+      font-size: calc(var(--step-0) * 1.6);
+      line-height: 1;
+      transform: translateY(-50%);
+      cursor: pointer;
+    }
+
+    [data-scrolls] .arrow {
+      display: grid;
+    }
+
+    .arrow:disabled {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .prev {
+      right: 100%;
+    }
+
+    .next {
+      left: 100%;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .arrow {
+      display: none;
+    }
+  }
+
+  /* On tablets the blue-and-white pieces have the listing's ochre band in
+     place of the tabs' band (Sami, December 2026). */
+  .menu-tablet {
+    display: none;
+  }
+
+  @media (min-width: 48rem) and (max-width: 59.99rem) {
+    .menu-tablet {
+      display: block;
+      margin-block-end: 2rem;
+    }
+
+    .tabs-row.band-narrow {
+      display: none;
     }
   }
 
@@ -574,7 +687,7 @@ const metaDescription = kindText
       grid-row: 1;
     }
 
-    .photos {
+    .more {
       grid-column: 2;
       grid-row: 2;
     }

@@ -32,9 +32,13 @@ interface Props {
   lang: Lang;
   /** The open menu entry: a tab or a kind under it. */
   entry?: MenuItem;
+  /** The line's name is the page's heading (a listing); a product page has
+   *  its own. */
+  heading?: boolean;
 }
 
-const { line, lang, entry } = Astro.props;
+const { line, lang, entry, heading = true } = Astro.props;
+const NameTag = heading ? 'h1' : 'p';
 const href = (item: MenuItem) => withBase(collectionPath(line.slug[lang], lang, item.slug));
 const group: MenuGroup | undefined = line.menu.find(
   (g) => g.slug === entry?.slug || g.items.some((i) => i.slug === entry?.slug),
@@ -101,11 +105,11 @@ const tabLines = (name: string) => {
 <div class="shop-band" data-shop-band data-current={group?.slug ?? ''} style={`--max-span: ${maxSpan.toFixed(2)}`}>
   <div class="wrap band">
     <div class="head">
-      <h1 class="line-name">
+      <NameTag class="line-name">
         <!-- the line's name opens its first listing, the e-shop's main page (Sami, November 2026) -->
         <a href={withBase(collectionPath(line.slug[lang], lang))} aria-current={entry ? undefined : 'page'}>{line.name[lang]}</a>
-        {entry && <span class="visually-hidden">, {entry.name}</span>}
-      </h1>
+        {entry && heading && <span class="visually-hidden">, {entry.name}</span>}
+      </NameTag>
       {hasCharts && <p class="note">{cz(note)}</p>}
     </div>
 

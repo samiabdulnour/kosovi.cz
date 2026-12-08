@@ -72,26 +72,9 @@ const t =
 }
 
 <script>
-  // The arrows page through the row by its visible width; each stays hidden
-  // while the row has nothing more that way, and both while it all fits.
-  for (const band of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
-    const track = band.querySelector<HTMLElement>('[data-track]')!;
-    const prev = band.querySelector<HTMLButtonElement>('[data-prev]')!;
-    const next = band.querySelector<HTMLButtonElement>('[data-next]')!;
-    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const page = () => track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
-    const update = () => {
-      const max = track.scrollWidth - track.clientWidth;
-      band.toggleAttribute('data-scrolls', max > 1);
-      prev.disabled = track.scrollLeft <= 1;
-      next.disabled = track.scrollLeft >= max - 1;
-    };
-    prev.addEventListener('click', () => track.scrollBy({ left: -page(), behavior: smooth ? 'smooth' : 'auto' }));
-    next.addEventListener('click', () => track.scrollBy({ left: page(), behavior: smooth ? 'smooth' : 'auto' }));
-    track.addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', update);
-    update();
-  }
+  import { carousel } from '../lib/carousel';
+  // The arrows page through the row by its visible width.
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(carousel);
 </script>
 
 <style>
