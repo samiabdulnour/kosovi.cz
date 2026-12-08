@@ -114,7 +114,9 @@ export const lines: Line[] = [
         slug: 'misky-a-misy',
         name: 'Misky a mísy',
         match: all('misky', 'misy'),
+        // the fruit bowl first, as in kosovi_misy.pdf (Sami, December 2026)
         items: [
+          { slug: 'misa-na-ovoce', name: 'Mísa na ovoce', silhouette: 'misa-na-ovoce', match: [{ category: 'misy', subcategory: 'na-ovoce' }] },
           { slug: 'misa-salatova', name: 'Mísa salátová', silhouette: 'misa-salatova', match: [{ category: 'misky', subcategory: 'salatova' }] },
           // the old shop's "Polévka/Snídaně" bowls (Sami's name, November 2026)
           { slug: 'miska-polevkova', name: 'Miska polévková', silhouette: 'miska-polevkova', match: [{ category: 'misky', subcategory: 'polevkova-snidanova' }] },

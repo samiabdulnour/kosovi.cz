@@ -49,10 +49,11 @@ const TOP = 30; // the ruler's height
 const TICK = 3.23; // the ticks' length
 
 // A label on two lines as in the PDF: "Konev rovná / velká 23 cm"; a
-// two-word name keeps its line and the size goes under it.
+// two-word name, or one with a preposition ("Mísa na ovoce"), keeps its line
+// and the size goes under it.
 const labelLines = (name: string, size?: string) => {
   const words = name.split(' ');
-  if (words.length < 3) return size ? [name, size] : [name];
+  if (words.length < 3 || / (na|s|se|z|ze|do|pro) /.test(name)) return size ? [name, size] : [name];
   return [words.slice(0, -1).join(' '), [words.at(-1), size].filter(Boolean).join(' ')];
 };
 const marks = [10, 20, TOP];

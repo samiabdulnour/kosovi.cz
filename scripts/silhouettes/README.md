@@ -30,5 +30,15 @@ python3 -m venv .venv && .venv/bin/pip install pymupdf
 .venv/bin/python pdf_vectors.py ../../docs/design/kosovi_eshop_vektory.pdf ../../src/assets/silhouettes
 ```
 
+Misky a mísy jsou z `docs/design/kosovi_misy.pdf` (Sami, prosinec 2026):
+mísa na ovoce první, pak mísa salátová, miska polévková a malá, rozestavené
+jako v PDF. To PDF nemá pravítko, měřítko proto `misy.py` bere ze tří misek,
+které má společné s `kosovi_eshop_vektory.pdf`; `pdf_vectors.py` misky
+přeskakuje.
+
+```
+.venv/bin/python misy.py ../../docs/design/kosovi_eshop_vektory.pdf ../../docs/design/kosovi_misy.pdf ../../src/assets/silhouettes
+```
+
 Dřívější kresby (hrnky z `kosovi_eshop_2.pdf`, ostatní kusy narýsované podle
 fotek) a jejich skripty jsou v historii gitu.

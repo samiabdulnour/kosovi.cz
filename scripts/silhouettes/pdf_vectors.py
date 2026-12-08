@@ -232,10 +232,11 @@ def main():
     for floor, tick20, ruler, kinds in BANDS:
         k = (floor - tick20) / 20  # points per cm
         for kind, idx in kinds.items():
+            # the bowls come from kosovi_misy.pdf now (misy.py), which reads
+            # them here only for the scale
             if kind.startswith(('misa', 'miska')):
-                subs = list(bowl(drawings[idx[0]]['items']))
-            else:
-                subs = [s for i in idx for s in subpaths(drawings[i])]
+                continue
+            subs = [s for i in idx for s in subpaths(drawings[i])]
             parts, axis = parts_of(kind, subs)
             pts = [p for s in subs for p in s.pts]
             pad = 0.6
@@ -266,4 +267,5 @@ def main():
     print(f'set line: {(line.x0 - ruler) / k:.2f} to {(line.x1 - ruler) / k:.2f} cm, {(line.y0 - floor) / k:.2f} cm under the floor')
 
 
-main()
+if __name__ == '__main__':
+    main()
